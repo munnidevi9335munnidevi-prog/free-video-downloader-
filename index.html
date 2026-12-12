@@ -1,6 +1,5 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,230 +8,164 @@
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#07101f;
+ background:#070b16;
  color:white;
  font-family:Arial,sans-serif;
-}
-header{
- background:#0b172a;
- padding:22px 12px;
  text-align:center;
- border-bottom:1px solid #243956;
+ padding:20px;
 }
-.logo{font-size:23px;font-weight:bold;color:#43a5ff}
-.hero{
- background:linear-gradient(135deg,#102b50,#07101f);
- text-align:center;
- padding:48px 15px 35px;
-}
-h1{font-size:30px;margin:5px}
-.hero p{color:#b7c8df}
 .container{
- max-width:650px;
- margin:25px auto;
- padding:15px;
+ max-width:520px;
+ margin:45px auto;
+ background:#101a2e;
+ padding:25px;
+ border-radius:18px;
+ border:1px solid #243b62;
 }
-.panel{
- background:#111f34;
- border:1px solid #294466;
- padding:22px;
- border-radius:16px;
-}
-.inputbox{
- display:flex;
- gap:8px;
- flex-wrap:wrap;
-}
+h1{color:#38a5ff}
+p{color:#b8c8dc;line-height:1.5}
 input{
- flex:1;
- min-width:180px;
- padding:16px;
- border:1px solid #3b5578;
- border-radius:9px;
- background:#071326;
+ width:100%;
+ padding:15px;
+ margin:10px 0;
+ border:1px solid #345477;
+ border-radius:10px;
+ background:#071120;
  color:white;
  font-size:15px;
 }
 button{
- border:0;
- background:#08bd62;
- color:white;
- padding:15px 20px;
- border-radius:9px;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
-button:disabled{opacity:.5}
-#result{
- display:none;
- margin-top:25px;
- background:#0b1729;
- border:1px solid #304563;
- border-radius:12px;
+ width:100%;
  padding:15px;
+ margin-top:12px;
+ border:0;
+ border-radius:10px;
+ background:#087cf0;
+ color:white;
+ font-size:17px;
+ font-weight:bold;
 }
+button:active{background:#075bb0}
 video{
  width:100%;
- max-height:300px;
- background:black;
- border-radius:8px;
+ margin-top:18px;
+ border-radius:12px;
+ background:#000;
 }
-.downloadrow{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:10px;
- margin-top:15px;
- padding:14px;
- background:#172940;
- border-radius:9px;
-}
-.downloadrow a{
- color:#48d995;
- font-weight:bold;
- text-decoration:none;
-}
-#status{
- color:#70b9ff;
- margin-top:16px;
- line-height:1.5;
-}
-.platforms{
- display:flex;
- justify-content:center;
- gap:12px;
- flex-wrap:wrap;
- margin-top:24px;
-}
-.platforms span{
- background:#172a45;
- padding:10px 15px;
- border-radius:20px;
- font-size:13px;
-}
-footer{
- text-align:center;
- padding:25px;
- color:#8498b3;
- font-size:13px;
-}
+#message{margin-top:15px;color:#80c5ff}
+.small{font-size:12px;color:#8ea5c2}
 </style>
 </head>
 <body>
-
-<header>
- <div class="logo">⬇ FREE VIDEO DOWNLOADER</div>
-</header>
-
-<section class="hero">
- <h1>Video Downloader</h1>
- <p>Paste your video link and download easily.</p>
-
- <div class="platforms">
-  <span>Instagram</span>
-  <span>Facebook</span>
-  <span>YouTube</span>
-  <span>MP4 Video</span>
- </div>
-</section>
-
 <div class="container">
- <div class="panel">
-  <h2>Download Your Video</h2>
+<h1>Free Video Downloader</h1>
+<p>Paste a direct video link or upload your own video.</p>
 
-  <div class="inputbox">
-   <input id="url"
-    type="url"
-    placeholder="Paste video URL here">
-   <button onclick="checkVideo()">⬇ Download</button>
-  </div>
+<input id="videoUrl" type="url"
+placeholder="Paste direct MP4 video URL">
 
-  <div id="status"></div>
+<button onclick="previewVideo()">Preview Video</button>
 
-  <div id="result">
-   <video id="player" controls playsinline></video>
+<video id="player" controls hidden></video>
 
-   <h3 id="videoName">Video</h3>
+<button id="downloadBtn" onclick="downloadVideo()" hidden>
+Download Video
+</button>
 
-   <div class="downloadrow">
-    <div>
-     <b>MP4 Video</b>
-     <div style="color:#9db2cc;font-size:12px">
-      Original available quality
-     </div>
-    </div>
-    <a id="downloadLink" href="#" download="video.mp4">
-     Download
-    </a>
-   </div>
-  </div>
- </div>
+<hr style="border-color:#263b5a;margin:25px 0">
 
- <p style="text-align:center;color:#91a6c2;font-size:13px;line-height:1.7">
- Download videos that you own or have permission to save.
- Platform links require official download support.
- </p>
+<h3>Upload Your Video</h3>
+<input id="fileInput" type="file" accept="video/*">
+
+<button onclick="downloadUploaded()">
+Download Uploaded Video
+</button>
+
+<div id="message"></div>
+
+<p class="small">
+Only download videos you own or have permission to download.
+Social platform links require authorized integrations.
+</p>
 </div>
 
-<footer>
- © 2026 Free Video Downloader
-</footer>
-
 <script>
-function checkVideo(){
- const url=document.getElementById("url").value.trim();
- const status=document.getElementById("status");
- const result=document.getElementById("result");
- const player=document.getElementById("player");
- const link=document.getElementById("downloadLink");
+let currentUrl = "";
+let uploadedUrl = "";
 
- result.style.display="none";
- player.pause();
+function message(text){
+ document.getElementById("message").textContent=text;
+}
+
+function previewVideo(){
+ const url=document.getElementById("videoUrl").value.trim();
+ const player=document.getElementById("player");
+ const btn=document.getElementById("downloadBtn");
 
  if(!url){
-  status.textContent="Please paste a video link.";
+  message("Please paste a video URL.");
   return;
  }
 
- let parsed;
  try{
-  parsed=new URL(url);
-  if(!["http:","https:"].includes(parsed.protocol))
+  const parsed=new URL(url);
+  if(!["http:","https:"].includes(parsed.protocol)){
    throw new Error();
+  }
+
+  if(/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(parsed.href)){
+   currentUrl=parsed.href;
+   player.src=currentUrl;
+   player.hidden=false;
+   btn.hidden=false;
+   message("Video link added. Preview if the server allows playback.");
+  }else{
+   message("This looks like a social or webpage link, not a direct video file. An authorized platform integration is needed.");
+   player.hidden=true;
+   btn.hidden=true;
+  }
  }catch(e){
-  status.textContent="Please enter a valid URL.";
+  message("Please enter a valid video URL.");
+ }
+}
+
+function downloadVideo(){
+ if(!currentUrl)return;
+ const a=document.createElement("a");
+ a.href=currentUrl;
+ a.download="my-video";
+ a.target="_blank";
+ a.rel="noopener";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ message("Download requested. The video host may control downloading.");
+}
+
+document.getElementById("fileInput").addEventListener("change",function(){
+ if(uploadedUrl)URL.revokeObjectURL(uploadedUrl);
+ const file=this.files[0];
+ if(!file)return;
+ uploadedUrl=URL.createObjectURL(file);
+ const player=document.getElementById("player");
+ player.src=uploadedUrl;
+ player.hidden=false;
+ document.getElementById("downloadBtn").hidden=true;
+ message("Your video is ready.");
+});
+
+function downloadUploaded(){
+ const file=document.getElementById("fileInput").files[0];
+ if(!file){
+  message("Please upload a video first.");
   return;
  }
-
- const host=parsed.hostname.toLowerCase();
-
- if(host.includes("instagram.com") ||
-    host.includes("facebook.com") ||
-    host.includes("fb.watch") ||
-    host.includes("youtube.com") ||
-    host.includes("youtu.be")){
-  status.textContent=
-   "This platform link needs an official supported download integration. A normal share link cannot be downloaded directly here.";
-  return;
- }
-
- if(!/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(parsed.pathname+parsed.search)){
-  status.textContent=
-   "Please enter a direct video file URL ending in MP4, WEBM, OGG or MOV.";
-  return;
- }
-
- player.src=parsed.href;
- link.href=parsed.href;
- document.getElementById("videoName").textContent=
-  decodeURIComponent(parsed.pathname.split("/").pop()) || "Video";
-
- result.style.display="block";
- status.textContent=
-  "Video link added. If the server allows playback and downloading, use the Download option below.";
+ const a=document.createElement("a");
+ a.href=uploadedUrl;
+ a.download=file.name;
+ a.click();
+ message("Your video download has started.");
 }
 </script>
-
 </body>
 </html>
