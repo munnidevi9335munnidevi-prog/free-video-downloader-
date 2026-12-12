@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Video Downloader</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#07101f;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#0b172a;
+ padding:22px 12px;
+ text-align:center;
+ border-bottom:1px solid #243956;
+}
+.logo{font-size:23px;font-weight:bold;color:#43a5ff}
+.hero{
+ background:linear-gradient(135deg,#102b50,#07101f);
+ text-align:center;
+ padding:48px 15px 35px;
+}
+h1{font-size:30px;margin:5px}
+.hero p{color:#b7c8df}
+.container{
+ max-width:650px;
+ margin:25px auto;
+ padding:15px;
+}
+.panel{
+ background:#111f34;
+ border:1px solid #294466;
+ padding:22px;
+ border-radius:16px;
+}
+.inputbox{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+}
+input{
+ flex:1;
+ min-width:180px;
+ padding:16px;
+ border:1px solid #3b5578;
+ border-radius:9px;
+ background:#071326;
+ color:white;
+ font-size:15px;
+}
+button{
+ border:0;
+ background:#08bd62;
+ color:white;
+ padding:15px 20px;
+ border-radius:9px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+#result{
+ display:none;
+ margin-top:25px;
+ background:#0b1729;
+ border:1px solid #304563;
+ border-radius:12px;
+ padding:15px;
+}
+video{
+ width:100%;
+ max-height:300px;
+ background:black;
+ border-radius:8px;
+}
+.downloadrow{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-top:15px;
+ padding:14px;
+ background:#172940;
+ border-radius:9px;
+}
+.downloadrow a{
+ color:#48d995;
+ font-weight:bold;
+ text-decoration:none;
+}
+#status{
+ color:#70b9ff;
+ margin-top:16px;
+ line-height:1.5;
+}
+.platforms{
+ display:flex;
+ justify-content:center;
+ gap:12px;
+ flex-wrap:wrap;
+ margin-top:24px;
+}
+.platforms span{
+ background:#172a45;
+ padding:10px 15px;
+ border-radius:20px;
+ font-size:13px;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#8498b3;
+ font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">⬇ FREE VIDEO DOWNLOADER</div>
+</header>
+
+<section class="hero">
+ <h1>Video Downloader</h1>
+ <p>Paste your video link and download easily.</p>
+
+ <div class="platforms">
+  <span>Instagram</span>
+  <span>Facebook</span>
+  <span>YouTube</span>
+  <span>MP4 Video</span>
+ </div>
+</section>
+
+<div class="container">
+ <div class="panel">
+  <h2>Download Your Video</h2>
+
+  <div class="inputbox">
+   <input id="url"
+    type="url"
+    placeholder="Paste video URL here">
+   <button onclick="checkVideo()">⬇ Download</button>
+  </div>
+
+  <div id="status"></div>
+
+  <div id="result">
+   <video id="player" controls playsinline></video>
+
+   <h3 id="videoName">Video</h3>
+
+   <div class="downloadrow">
+    <div>
+     <b>MP4 Video</b>
+     <div style="color:#9db2cc;font-size:12px">
+      Original available quality
+     </div>
+    </div>
+    <a id="downloadLink" href="#" download="video.mp4">
+     Download
+    </a>
+   </div>
+  </div>
+ </div>
+
+ <p style="text-align:center;color:#91a6c2;font-size:13px;line-height:1.7">
+ Download videos that you own or have permission to save.
+ Platform links require official download support.
+ </p>
+</div>
+
+<footer>
+ © 2026 Free Video Downloader
+</footer>
+
+<script>
+function checkVideo(){
+ const url=document.getElementById("url").value.trim();
+ const status=document.getElementById("status");
+ const result=document.getElementById("result");
+ const player=document.getElementById("player");
+ const link=document.getElementById("downloadLink");
+
+ result.style.display="none";
+ player.pause();
+
+ if(!url){
+  status.textContent="Please paste a video link.";
+  return;
+ }
+
+ let parsed;
+ try{
+  parsed=new URL(url);
+  if(!["http:","https:"].includes(parsed.protocol))
+   throw new Error();
+ }catch(e){
+  status.textContent="Please enter a valid URL.";
+  return;
+ }
+
+ const host=parsed.hostname.toLowerCase();
+
+ if(host.includes("instagram.com") ||
+    host.includes("facebook.com") ||
+    host.includes("fb.watch") ||
+    host.includes("youtube.com") ||
+    host.includes("youtu.be")){
+  status.textContent=
+   "This platform link needs an official supported download integration. A normal share link cannot be downloaded directly here.";
+  return;
+ }
+
+ if(!/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(parsed.pathname+parsed.search)){
+  status.textContent=
+   "Please enter a direct video file URL ending in MP4, WEBM, OGG or MOV.";
+  return;
+ }
+
+ player.src=parsed.href;
+ link.href=parsed.href;
+ document.getElementById("videoName").textContent=
+  decodeURIComponent(parsed.pathname.split("/").pop()) || "Video";
+
+ result.style.display="block";
+ status.textContent=
+  "Video link added. If the server allows playback and downloading, use the Download option below.";
+}
+</script>
+
+</body>
+</html>
